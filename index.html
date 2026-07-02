@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ATAVA Single ID Studio - Step 1</title>
+    <title>ATAVA Single ID Studio - Live Registry</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
         body { background: #0f172a; color: #f8fafc; padding: 30px; display: flex; justify-content: center; gap: 40px; align-items: flex-start; }
 
         /* Left Side: Heavy Control Panel */
-        .control-panel { background: #1e293b; padding: 25px; border-radius: 16px; width: 450px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid #334155; }
+        .control-panel { background: #1e293b; padding: 25px; border-radius: 16px; width: 460px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid #334155; max-height: 95vh; overflow-y: auto; }
         .panel-title { font-size: 1.5rem; color: #38bdf8; font-weight: 800; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; border-bottom: 2px solid #334155; padding-bottom: 12px; }
         
         .section-box { background: #0f172a; padding: 16px; border-radius: 10px; border: 1px solid #334155; margin-bottom: 18px; }
@@ -21,6 +21,9 @@
         .form-group input, .form-group select { width: 100%; padding: 10px; background: #1e293b; border: 2px solid #475569; border-radius: 8px; font-size: 0.9rem; font-weight: 600; color: white; }
         .form-group input:focus { outline: none; border-color: #38bdf8; }
         
+        /* Two Column Input Grid for Text Details */
+        .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
         /* Precision Sliders */
         .range-container { display: flex; align-items: center; gap: 12px; }
         .range-container input[type="range"] { flex-grow: 1; accent-color: #38bdf8; cursor: pointer; }
@@ -30,7 +33,7 @@
         .preview-workspace { display: flex; flex-direction: column; align-items: center; }
         .workspace-label { font-weight: 700; color: #94a3b8; margin-bottom: 15px; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 1px; }
 
-        /* STANDARD CR80 PORTRAIT RATIO WORKING CANVAS (54mm x 86mm scaled up nicely) */
+        /* STANDARD CR80 PORTRAIT RATIO WORKING CANVAS */
         .id-card-canvas {
             width: 320px;
             height: 500px;
@@ -48,34 +51,11 @@
         }
 
         /* Lanyard Slot Hole Simulation */
-        .lanyard-hole-zone {
-            width: 100%;
-            height: 25px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            position: relative;
-            z-index: 10;
-        }
-        .hole-punch-visual {
-            width: 35px;
-            height: 10px;
-            border-radius: 20px;
-            background: rgba(15, 23, 42, 0.2);
-            border: 1px dashed rgba(255, 255, 255, 0.4);
-        }
+        .lanyard-hole-zone { width: 100%; height: 25px; display: flex; justify-content: center; align-items: center; position: relative; z-index: 10; }
+        .hole-punch-visual { width: 35px; height: 10px; border-radius: 20px; background: rgba(15, 23, 42, 0.2); border: 1px dashed rgba(255, 255, 255, 0.4); }
 
-        /* Card Content Draggable-like Adjustable Wrappers */
-        .card-body-content {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 20px;
-            flex-grow: 1;
-            position: relative;
-            z-index: 5;
-            height: 100%;
-        }
+        /* Card Content Adjustable Wrappers */
+        .card-body-content { display: flex; flex-direction: column; align-items: center; padding: 20px; flex-grow: 1; position: relative; z-index: 5; height: 100%; }
 
         /* Photo Component Frame */
         .adjustable-photo-frame {
@@ -116,33 +96,10 @@
         }
 
         /* Fields Data Rows */
-        .display-fields-grid {
-            width: 100%;
-            padding: 0 15px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-        .field-row {
-            font-size: var(--fields-size, 12px);
-            font-weight: 600;
-            color: var(--text-color, #334155);
-            display: flex;
-            border-bottom: 1px dashed rgba(0,0,0,0.1);
-            padding-bottom: 3px;
-        }
-        .field-label {
-            width: 80px;
-            text-align: left;
-            font-weight: 800;
-            color: var(--text-color, #64748b);
-            opacity: 0.8;
-            text-transform: uppercase;
-        }
-        .field-val {
-            flex-grow: 1;
-            text-align: left;
-        }
+        .display-fields-grid { width: 100%; padding: 0 15px; display: flex; flex-direction: column; gap: 6px; }
+        .field-row { font-size: var(--fields-size, 12px); font-weight: 600; color: var(--text-color, #334155); display: flex; border-bottom: 1px dashed rgba(0,0,0,0.1); padding-bottom: 3px; }
+        .field-label { width: 80px; text-align: left; font-weight: 800; color: var(--text-color, #64748b); opacity: 0.8; text-transform: uppercase; }
+        .field-val { flex-grow: 1; text-align: left; }
 
         :root {
             /* Photo Defaults */
@@ -167,9 +124,38 @@
     <div class="control-panel">
         <div class="panel-title"><i class="fa-solid fa-bezier-curve"></i> Single ID Blueprint Studio</div>
         
-        <!-- STEP 1: BACKGROUND MANAGER -->
+        <!-- NEW STEP: LIVE STUDENT TEXT REGISTRY -->
         <div class="section-box">
-            <div class="section-title"><i class="fa-solid fa-image"></i> 1. Card Background Template</div>
+            <div class="section-title"><i class="fa-solid fa-keyboard"></i> 1. Change Text Details (Live)</div>
+            <div class="form-group">
+                <label>Student Full Name</label>
+                <input type="text" id="regName" value="Muhammed Shafi" oninput="updateLiveText()">
+            </div>
+            <div class="input-grid">
+                <div class="form-group">
+                    <label>Class / Grade</label>
+                    <input type="text" id="regClass" value="Grade 2" oninput="updateLiveText()">
+                </div>
+                <div class="form-group">
+                    <label>ID Number</label>
+                    <input type="text" id="regID" value="ID-202688" oninput="updateLiveText()">
+                </div>
+            </div>
+            <div class="input-grid">
+                <div class="form-group">
+                    <label>Blood Group</label>
+                    <input type="text" id="regBlood" value="O +ve" oninput="updateLiveText()">
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="text" id="regPhone" value="+971 50 000 0000" oninput="updateLiveText()">
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 2: BACKGROUND MANAGER -->
+        <div class="section-box">
+            <div class="section-title"><i class="fa-solid fa-image"></i> 2. Card Background Template</div>
             <div class="form-group">
                 <label>Upload Customer's Background Design</label>
                 <input type="file" id="bgUploader" accept="image/*" onchange="loadCardBackground(this)">
@@ -180,9 +166,9 @@
             </div>
         </div>
 
-        <!-- STEP 2: PHOTO MICRO-TUNING -->
+        <!-- STEP 3: PHOTO MICRO-TUNING -->
         <div class="section-box">
-            <div class="section-title"><i class="fa-solid fa-user-gear"></i> 2. Student Photo Frame Tuner</div>
+            <div class="section-title"><i class="fa-solid fa-user-gear"></i> 3. Student Photo Frame Tuner</div>
             <div class="form-group">
                 <label>Upload Sample Student Photo</label>
                 <input type="file" id="photoUploader" accept="image/*" onchange="loadStudentPhoto(this)">
@@ -217,9 +203,9 @@
             </div>
         </div>
 
-        <!-- STEP 3: TEXT METADATA ALIGNMENT -->
+        <!-- STEP 4: TEXT METADATA ALIGNMENT -->
         <div class="section-box">
-            <div class="section-title"><i class="fa-solid fa-font"></i> 3. Text & Data Component Tuner</div>
+            <div class="section-title"><i class="fa-solid fa-font"></i> 4. Text & Data Component Tuner</div>
             <div class="form-group">
                 <label>Text Block: Vertical Shift (Top)</label>
                 <div class="range-container">
@@ -269,12 +255,12 @@
                 
                 <!-- Adjustable Text Data Wrapper -->
                 <div class="adjustable-text-block">
-                    <div class="display-name">Muhammed Shafi</div>
+                    <div class="display-name" id="cardName">Muhammed Shafi</div>
                     <div class="display-fields-grid">
-                        <div class="field-row"><span class="field-label">Class:</span><span class="field-val">Grade 2</span></div>
-                        <div class="field-row"><span class="field-label">ID No:</span><span class="field-val">ID-202688</span></div>
-                        <div class="field-row"><span class="field-label">Blood:</span><span class="field-val">O +ve</span></div>
-                        <div class="field-row"><span class="field-label">Phone:</span><span class="field-val">+971 50 000 0000</span></div>
+                        <div class="field-row"><span class="field-label">Class:</span><span class="field-val" id="cardClass">Grade 2</span></div>
+                        <div class="field-row"><span class="field-label">ID No:</span><span class="field-val" id="cardID">ID-202688</span></div>
+                        <div class="field-row"><span class="field-label">Blood:</span><span class="field-val" id="cardBlood">O +ve</span></div>
+                        <div class="field-row"><span class="field-label">Phone:</span><span class="field-val" id="cardPhone">+971 50 000 0000</span></div>
                     </div>
                 </div>
             </div>
@@ -283,8 +269,15 @@
 
     <!-- ALIGNMENT ENGINE LOGIC -->
     <script>
+        function updateLiveText() {
+            document.getElementById('cardName').innerText = document.getElementById('regName').value;
+            document.getElementById('cardClass').innerText = document.getElementById('regClass').value;
+            document.getElementById('cardID').innerText = document.getElementById('regID').value;
+            document.getElementById('cardBlood').innerText = document.getElementById('regBlood').value;
+            document.getElementById('cardPhone').innerText = document.getElementById('regPhone').value;
+        }
+
         function applyLiveTuning() {
-            // Get values from panel elements
             const textColor = document.getElementById('textColorPicker').value;
             
             const photoSize = document.getElementById('pSize').value;
@@ -297,7 +290,6 @@
             const nameSize = document.getElementById('nSize').value;
             const fieldsSize = document.getElementById('fSize').value;
 
-            // Render slider textual readouts
             document.getElementById('vPSize').innerText = photoSize + "px";
             document.getElementById('vPRadius').innerText = photoRadius + "%";
             document.getElementById('vPTop').innerText = photoTop + "px";
@@ -308,9 +300,8 @@
             document.getElementById('vNSize').innerText = nameSize + "px";
             document.getElementById('vFSize').innerText = fieldsSize + "px";
 
-            // Map variables directly to document element style sheet variables
             document.documentElement.style.setProperty('--text-color', textColor);
-            document.documentElement.style.setProperty('--p-border-color', textColor); // borders snap to match text theme
+            document.documentElement.style.setProperty('--p-border-color', textColor);
             
             document.documentElement.style.setProperty('--p-size', photoSize + 'px');
             document.documentElement.style.setProperty('--p-radius', photoRadius + '%');
