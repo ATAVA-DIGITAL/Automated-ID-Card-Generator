@@ -3,476 +3,348 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ATAVA Ultimate Portrait ID-Gen v5</title>
+    <title>ATAVA Single ID Studio - Step 1</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-        body { background: #0f172a; color: #f8fafc; padding: 20px; display: flex; justify-content: center; gap: 20px; }
+        body { background: #0f172a; color: #f8fafc; padding: 30px; display: flex; justify-content: center; gap: 40px; align-items: flex-start; }
 
-        /* Left Control Dashboard */
-        .control-panel { background: #1e293b; padding: 20px; border-radius: 12px; width: 420px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); height: 95vh; overflow-y: auto; border: 1px solid #334155; }
-        .panel-title { font-size: 1.4rem; color: #38bdf8; font-weight: 800; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; border-bottom: 2px solid #334155; padding-bottom: 10px; }
+        /* Left Side: Heavy Control Panel */
+        .control-panel { background: #1e293b; padding: 25px; border-radius: 16px; width: 450px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid #334155; }
+        .panel-title { font-size: 1.5rem; color: #38bdf8; font-weight: 800; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; border-bottom: 2px solid #334155; padding-bottom: 12px; }
         
-        .section-box { background: #0f172a; padding: 14px; border-radius: 8px; border: 1px solid #334155; margin-bottom: 15px; }
-        .section-title { font-weight: 800; font-size: 0.85rem; margin-bottom: 12px; color: #f59e0b; text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
+        .section-box { background: #0f172a; padding: 16px; border-radius: 10px; border: 1px solid #334155; margin-bottom: 18px; }
+        .section-title { font-weight: 800; font-size: 0.9rem; margin-bottom: 12px; color: #f59e0b; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
         
-        .form-group { margin-bottom: 12px; }
-        .form-group label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 5px; color: #94a3b8; }
-        .form-group input, .form-group select { width: 100%; padding: 8px 12px; background: #1e293b; border: 2px solid #475569; border-radius: 6px; font-size: 0.9rem; font-weight: 600; color: white; }
-        .form-group input[type="color"] { height: 38px; padding: 2px; cursor: pointer; }
-        .form-group input:focus, .form-group select:focus { outline: none; border-color: #38bdf8; }
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 6px; color: #94a3b8; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; background: #1e293b; border: 2px solid #475569; border-radius: 8px; font-size: 0.9rem; font-weight: 600; color: white; }
+        .form-group input:focus { outline: none; border-color: #38bdf8; }
         
-        .range-container { display: flex; align-items: center; gap: 10px; }
-        .range-container input[type="range"] { flex-grow: 1; accent-color: #38bdf8; }
-        .range-val { font-size: 0.8rem; font-weight: bold; color: #38bdf8; width: 35px; text-align: right; }
+        /* Precision Sliders */
+        .range-container { display: flex; align-items: center; gap: 12px; }
+        .range-container input[type="range"] { flex-grow: 1; accent-color: #38bdf8; cursor: pointer; }
+        .range-val { font-size: 0.85rem; font-weight: bold; color: #38bdf8; width: 45px; text-align: right; }
 
-        .btn { width: 100%; padding: 12px; background: #38bdf8; color: #0f172a; border: none; border-radius: 6px; font-weight: 800; font-size: 1rem; cursor: pointer; transition: 0.2s; margin-bottom: 8px; text-transform: uppercase; }
-        .btn:hover { background: #0ea5e9; }
-        .btn-green { background: #22c55e; color: white; }
-        .btn-green:hover { background: #16a34a; }
+        /* Right Side: Interactive Card Preview Workspace */
+        .preview-workspace { display: flex; flex-direction: column; align-items: center; }
+        .workspace-label { font-weight: 700; color: #94a3b8; margin-bottom: 15px; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 1px; }
 
-        /* Right Side: True A4 Viewport */
-        .a4-preview-container { display: flex; flex-direction: column; align-items: center; }
-        .preview-label { font-weight: 700; color: #94a3b8; margin-bottom: 10px; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; }
-
-        /* EXACT TRUE A4 AT 96DPI (210mm x 297mm) */
-        .a4-page {
-            width: 794px;
-            height: 1123px;
+        /* STANDARD CR80 PORTRAIT RATIO WORKING CANVAS (54mm x 86mm scaled up nicely) */
+        .id-card-canvas {
+            width: 320px;
+            height: 500px;
             background: #ffffff;
-            padding: 40px 50px;
-            box-shadow: 0 4px 25px rgba(0,0,0,0.5);
-            display: grid;
-            grid-template-columns: repeat(2, 240px); /* True Vertical Portrait Width */
-            grid-template-rows: repeat(5, 190px);    /* True Vertical Portrait Height */
-            gap: 20px 14px; /* Perfect margins for clean A4 cutting */
-            box-sizing: border-box;
-            justify-content: center;
-        }
-
-        /* TRUE VERTICAL PORTRAIT ID CARD STYLING */
-        .id-card-portrait {
-            width: 240px;
-            height: 190px;
-            border: 1px dashed #cbd5e1; /* Dash lines for neat cutting */
-            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+            position: relative;
+            overflow: hidden;
             display: flex;
             flex-direction: column;
-            overflow: hidden;
-            position: relative;
-            box-sizing: border-box;
             color: #0f172a;
+            border: 2px dashed #475569;
             background-size: cover !important;
             background-position: center !important;
         }
 
-        /* Punch Slot Head */
-        .punch-slot-zone {
+        /* Lanyard Slot Hole Simulation */
+        .lanyard-hole-zone {
             width: 100%;
-            height: 14px;
-            background: var(--banner-bg, #1e3a8a);
+            height: 25px;
             display: flex;
             justify-content: center;
             align-items: center;
-            z-index: 5;
+            position: relative;
+            z-index: 10;
         }
-        .punch-guide-dot { width: 14px; height: 4px; border-radius: 3px; border: 1px dashed rgba(255,255,255,0.4); background: rgba(0,0,0,0.1); }
-
-        /* Custom / Default Header */
-        .card-banner {
-            background: var(--banner-bg, #1e3a8a);
-            color: var(--header-text-color, #ffffff);
-            padding: 4px 8px;
-            text-align: center;
-            border-bottom: 3px solid var(--accent-color, #d97706);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            z-index: 5;
+        .hole-punch-visual {
+            width: 35px;
+            height: 10px;
+            border-radius: 20px;
+            background: rgba(15, 23, 42, 0.2);
+            border: 1px dashed rgba(255, 255, 255, 0.4);
         }
-        .card-banner.hidden-style { background: transparent !important; border: none !important; color: inherit; }
-        
-        .dynamic-logo-preview { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; background: white; }
-        .inst-title { font-size: 8.5px; font-weight: 900; text-transform: uppercase; line-height: 1.1; }
-        .inst-sub { font-size: 5.5px; opacity: 0.85; font-weight: bold; }
 
-        /* Core Body Frame Area */
-        .card-body-portrait {
+        /* Card Content Draggable-like Adjustable Wrappers */
+        .card-body-content {
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 6px;
+            padding: 20px;
             flex-grow: 1;
-            justify-content: space-between;
             position: relative;
-            z-index: 4;
+            z-index: 5;
+            height: 100%;
         }
 
-        /* Completely Adjustable Student Photo Frame */
-        .photo-frame-circle {
-            width: var(--photo-size, 65px);
-            height: var(--photo-size, 65px);
-            border: 2px solid var(--banner-bg, #1e3a8a);
-            border-radius: var(--photo-radius, 50%);
-            background: #f1f5f9;
+        /* Photo Component Frame */
+        .adjustable-photo-frame {
+            width: var(--p-size, 110px);
+            height: var(--p-size, 110px);
+            border: var(--p-border-weight, 3px) solid var(--p-border-color, #1e3a8a);
+            border-radius: var(--p-radius, 50%);
+            background: #e2e8f0;
             overflow: hidden;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: 0.1s;
-            margin-top: var(--photo-margin-top, 2px);
+            margin-top: var(--p-top, 10px);
+            margin-left: var(--p-left, 0px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
         }
-        .photo-frame-circle img { width: 100%; height: 100%; object-fit: cover; }
+        .adjustable-photo-frame img { width: 100%; height: 100%; object-fit: cover; }
+        .adjustable-photo-frame i { font-size: 40px; color: #94a3b8; }
 
-        .student-name-display { font-size: 11px; font-weight: 800; color: var(--body-text-color, #0f172a); text-transform: uppercase; margin: 2px 0; }
-
-        /* Meta Fields Info List Grid */
-        .fields-stack { width: 100%; padding: 0 10px; display: flex; flex-direction: column; gap: 2px; margin-top: var(--content-margin-top, 0px); }
-        .row-item { font-size: 8px; font-weight: 600; color: var(--body-text-color, #334155); display: flex; border-bottom: 1px dashed rgba(0,0,0,0.05); padding-bottom: 1px; }
-        .row-label { width: 50px; color: var(--body-text-color, #64748b); font-weight: 700; opacity: 0.8; text-transform: uppercase; }
-
-        /* Dynamic Ribbon Footer */
-        .card-footer-ribbon {
-            background: var(--banner-bg, #1e3a8a);
-            color: var(--header-text-color, #ffffff);
-            font-size: 7px;
-            font-weight: 800;
+        /* Text Data Component Block */
+        .adjustable-text-block {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: var(--t-top, 25px);
+            margin-left: var(--t-left, 0px);
             text-align: center;
-            padding: 4px;
+        }
+
+        .display-name { 
+            font-size: var(--name-size, 18px); 
+            font-weight: 800; 
+            color: var(--text-color, #0f172a); 
             text-transform: uppercase;
-            z-index: 5;
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
         }
-        .card-footer-ribbon.hidden-style { background: transparent !important; color: inherit; }
 
-        /* BACK SIDE DATA STRUCT */
-        .back-body-layout { width: 100%; padding: 10px; font-size: 7.5px; color: var(--body-text-color, #1e293b); display: flex; flex-direction: column; gap: 6px; justify-content: center; flex-grow: 1; margin-top: var(--content-margin-top, 0px); }
-        .back-title { font-weight: 800; color: var(--banner-bg, #1e3a8a); border-bottom: 1px solid #cbd5e1; padding-bottom: 1px; text-transform: uppercase; }
-        .terms-text { font-size: 6px; opacity: 0.8; line-height: 1.2; }
+        /* Fields Data Rows */
+        .display-fields-grid {
+            width: 100%;
+            padding: 0 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .field-row {
+            font-size: var(--fields-size, 12px);
+            font-weight: 600;
+            color: var(--text-color, #334155);
+            display: flex;
+            border-bottom: 1px dashed rgba(0,0,0,0.1);
+            padding-bottom: 3px;
+        }
+        .field-label {
+            width: 80px;
+            text-align: left;
+            font-weight: 800;
+            color: var(--text-color, #64748b);
+            opacity: 0.8;
+            text-transform: uppercase;
+        }
+        .field-val {
+            flex-grow: 1;
+            text-align: left;
+        }
 
-        /* Root Global Controls Template */
         :root {
-            --banner-bg: #1e3a8a;
-            --accent-color: #d97706;
-            --header-text-color: #ffffff;
-            --body-text-color: #0f172a;
-            --photo-size: 62px;
-            --photo-radius: 50%;
-            --photo-margin-top: 2px;
-            --content-margin-top: 0px;
-        }
-
-        @media print {
-            body { background: white; padding: 0; display: block; }
-            .control-panel, .preview-label { display: none !important; }
-            .a4-page { box-shadow: none; padding: 40px 50px; margin: 0; page-break-after: always; }
+            /* Photo Defaults */
+            --p-size: 110px;
+            --p-radius: 50%;
+            --p-top: 10px;
+            --p-left: 0px;
+            --p-border-weight: 3px;
+            --p-border-color: #1e3a8a;
+            /* Text Defaults */
+            --t-top: 25px;
+            --t-left: 0px;
+            --text-color: #0f172a;
+            --name-size: 18px;
+            --fields-size: 12px;
         }
     </style>
 </head>
 <body>
 
-    <!-- CONTROL UNIT SIDEBAR INTERACTION HUB -->
+    <!-- CONTROL HUB -->
     <div class="control-panel">
-        <div class="panel-title"><i class="fa-solid fa-sliders"></i> ID Custom Studio v5</div>
+        <div class="panel-title"><i class="fa-solid fa-bezier-curve"></i> Single ID Blueprint Studio</div>
         
-        <!-- CUSTOM CANVAS & BACKGROUND MANAGER -->
+        <!-- STEP 1: BACKGROUND MANAGER -->
         <div class="section-box">
-            <div class="section-title"><i class="fa-solid fa-image"></i> 1. Canvas & Backgrounds</div>
+            <div class="section-title"><i class="fa-solid fa-image"></i> 1. Card Background Template</div>
             <div class="form-group">
-                <label>Front Card Background Image</label>
-                <input type="file" id="bgFrontInput" accept="image/*" onchange="handleBgUpload(this, 'front')">
+                <label>Upload Customer's Background Design</label>
+                <input type="file" id="bgUploader" accept="image/*" onchange="loadCardBackground(this)">
             </div>
-            <div class="form-group">
-                <label>Back Card Background Image</label>
-                <input type="file" id="bgBackInput" accept="image/*" onchange="handleBgUpload(this, 'back')">
-            </div>
-            <div class="form-group">
-                <label>Default Card Graphics System</label>
-                <select id="designMode" onchange="toggleDesignSystem()">
-                    <option value="default">Use App Default Built-in Headers</option>
-                    <option value="custom-bg">Hide Default Headers (Show Full Custom Background)</option>
-                </select>
+            <div class="form-group" style="margin-bottom:0;">
+                <label>Global Text Base Color</label>
+                <input type="color" id="textColorPicker" value="#0f172a" oninput="applyLiveTuning()">
             </div>
         </div>
 
-        <!-- ENGINE COLOR CONTROLLERS -->
+        <!-- STEP 2: PHOTO MICRO-TUNING -->
         <div class="section-box">
-            <div class="section-title"><i class="fa-solid fa-palette"></i> 2. Dynamic Text & Theme Colors</div>
+            <div class="section-title"><i class="fa-solid fa-user-gear"></i> 2. Student Photo Frame Tuner</div>
             <div class="form-group">
-                <label>Default Banner BG Color</label>
-                <input type="color" id="pickerBannerBg" value="#1e3a8a" oninput="updateLiveStyles()">
+                <label>Upload Sample Student Photo</label>
+                <input type="file" id="photoUploader" accept="image/*" onchange="loadStudentPhoto(this)">
             </div>
             <div class="form-group">
-                <label>Header / Footer Text Color</label>
-                <input type="color" id="pickerHeaderText" value="#ffffff" oninput="updateLiveStyles()">
-            </div>
-            <div class="form-group">
-                <label>Body Info Text Color</label>
-                <input type="color" id="pickerBodyText" value="#0f172a" oninput="updateLiveStyles()">
-            </div>
-        </div>
-
-        <!-- LAYOUT ADJUSTMENT TUNERS -->
-        <div class="section-box">
-            <div class="section-title"><i class="fa-solid fa-crop-simple"></i> 3. Micro Alignment Modulators</div>
-            <div class="form-group">
-                <label>Student Photo Frame Size</label>
+                <label>Frame Size</label>
                 <div class="range-container">
-                    <input type="range" id="sliderPhotoSize" min="45" max="85" value="62" oninput="updateLiveStyles()">
-                    <span class="range-val" id="valPhotoSize">62px</span>
+                    <input type="range" id="pSize" min="60" max="160" value="110" oninput="applyLiveTuning()">
+                    <span class="range-val" id="vPSize">110px</span>
                 </div>
             </div>
             <div class="form-group">
-                <label>Photo Frame Roundness (Radius)</label>
+                <label>Frame Corner Roundness (Radius)</label>
                 <div class="range-container">
-                    <input type="range" id="sliderPhotoRadius" min="0" max="50" value="50" oninput="updateLiveStyles()">
-                    <span class="range-val" id="valPhotoRadius">50%</span>
+                    <input type="range" id="pRadius" min="0" max="50" value="50" oninput="applyLiveTuning()">
+                    <span class="range-val" id="vPRadius">50%</span>
                 </div>
             </div>
             <div class="form-group">
-                <label>Photo Top Margin Offset</label>
+                <label>Photo Position: Vertical Shift (Top)</label>
                 <div class="range-container">
-                    <input type="range" id="sliderPhotoMargin" min="-10" max="30" value="2" oninput="updateLiveStyles()">
-                    <span class="range-val" id="valPhotoMargin">2px</span>
+                    <input type="range" id="pTop" min="-20" max="150" value="10" oninput="applyLiveTuning()">
+                    <span class="range-val" id="vPTop">10px</span>
                 </div>
             </div>
-            <div class="form-group">
-                <label>Text Stack Position Shift</label>
+            <div class="form-group" style="margin-bottom:0;">
+                <label>Photo Position: Horizontal Shift (Left/Right)</label>
                 <div class="range-container">
-                    <input type="range" id="sliderContentMargin" min="-15" max="40" value="0" oninput="updateLiveStyles()">
-                    <span class="range-val" id="valContentMargin">0px</span>
+                    <input type="range" id="pLeft" min="-100" max="100" value="0" oninput="applyLiveTuning()">
+                    <span class="range-val" id="vPLeft">0px</span>
                 </div>
             </div>
         </div>
 
-        <!-- CORE DATA SHEET UPDATES -->
+        <!-- STEP 3: TEXT METADATA ALIGNMENT -->
         <div class="section-box">
-            <div class="section-title"><i class="fa-solid fa-user-pen"></i> 4. Student Live Registry</div>
+            <div class="section-title"><i class="fa-solid fa-font"></i> 3. Text & Data Component Tuner</div>
             <div class="form-group">
-                <label>Branding Logo</label>
-                <input type="file" id="inputBrandLogo" accept="image/*" onchange="handleLogoEngine(this)">
+                <label>Text Block: Vertical Shift (Top)</label>
+                <div class="range-container">
+                    <input type="range" id="tTop" min="-50" max="200" value="25" oninput="applyLiveTuning()">
+                    <span class="range-val" id="vTTop">25px</span>
+                </div>
             </div>
             <div class="form-group">
-                <label>Institution Header Name</label>
-                <input type="text" id="inputSchoolName" value="ATAVA INTERNATIONAL SCHOOL" oninput="updateTextNodes()">
+                <label>Text Block: Horizontal Shift (Left/Right)</label>
+                <div class="range-container">
+                    <input type="range" id="tLeft" min="-100" max="100" value="0" oninput="applyLiveTuning()">
+                    <span class="range-val" id="vTLeft">0px</span>
+                </div>
             </div>
             <div class="form-group">
-                <label>Select Target Card Slot</label>
-                <select id="cardSelector" onchange="pullSlotData()">
-                    <option value="1">Slot 1 (Front View)</option>
-                    <option value="2">Slot 2 (Back View)</option>
-                    <option value="3">Slot 3 (Front View)</option>
-                    <option value="4">Slot 4 (Back View)</option>
-                    <option value="5">Slot 5 (Front View)</option>
-                    <option value="6">Slot 6 (Back View)</option>
-                    <option value="7">Slot 7 (Front View)</option>
-                    <option value="8">Slot 8 (Back View)</option>
-                    <option value="9">Slot 9 (Front View)</option>
-                    <option value="10">Slot 10 (Back View)</option>
-                </select>
+                <label>Name Font Size</label>
+                <div class="range-container">
+                    <input type="range" id="nSize" min="12" max="28" value="18" oninput="applyLiveTuning()">
+                    <span class="range-val" id="vNSize">18px</span>
+                </div>
             </div>
-            <div class="form-group">
-                <label>Student Full Name</label>
-                <input type="text" id="inputName" value="SMITH JONES">
+            <div class="form-group" style="margin-bottom:0;">
+                <label>Fields Font Size</label>
+                <div class="range-container">
+                    <input type="range" id="fSize" min="9" max="18" value="12" oninput="applyLiveTuning()">
+                    <span class="range-val" id="vFSize">12px</span>
+                </div>
             </div>
-            <div class="form-group">
-                <label>Class & Section</label>
-                <input type="text" id="inputClass" value="GRADE 4 - C">
-            </div>
-            <div class="form-group">
-                <label>Admission / Registration ID</label>
-                <input type="text" id="inputAdmNo" value="ID-992301">
-            </div>
-            <div class="form-group">
-                <label>Profile Photo</label>
-                <input type="file" id="inputPhoto" accept="image/*" onchange="handleStudentPhotoNode(this)">
-            </div>
-        </div>
-
-        <button class="btn" onclick="commitSlotUpdates()"><i class="fa-solid fa-floppy-disk"></i> Apply to Slot Grid</button>
-        <button class="btn btn-green" onclick="window.print()"><i class="fa-solid fa-print"></i> Execute Print A4</button>
-    </div>
-
-    <!-- CANVAS PREVIEW CONSOLE WINDOW -->
-    <div class="a4-preview-container">
-        <div class="preview-label">Live A4 Engine Board - True 2x5 Portrait Template Layout</div>
-        
-        <div class="a4-page" id="a4Canvas">
-            <script>
-                // GENERATE 10 GENUINE VERTICAL PORTRAIT TILES IN COHERENT ORDER
-                for (let i = 1; i <= 10; i++) {
-                    if (i % 2 !== 0) {
-                        document.write(`
-                            <div class="id-card-portrait class-front-card-node" id="card-${i}">
-                                <div class="punch-slot-zone class-header-element"><div class="punch-guide-dot"></div></div>
-                                <div class="card-banner class-header-element">
-                                    <img src="logo.jpg.jpg" class="dynamic-logo-preview class-brand-logo-node" alt="Logo">
-                                    <div class="inst-details-wrapper">
-                                        <div class="inst-title" id="card-school-${i}">ATAVA INTERNATIONAL SCHOOL</div>
-                                        <div class="inst-sub">UMM AL QUWAIN, UAE | PH: 06 000 0000</div>
-                                    </div>
-                                </div>
-                                <div class="card-body-portrait">
-                                    <div class="photo-frame-circle" id="photo-area-${i}">
-                                        <i class="fa-solid fa-user photo-placeholder-icon"></i>
-                                    </div>
-                                    <div class="student-name-display" id="name-${i}">SMITH JONES</div>
-                                    <div class="fields-stack">
-                                        <div class="row-item"><span class="row-label">Class:</span><span id="class-${i}">GRADE 4 - C</span></div>
-                                        <div class="row-item"><span class="row-label">ID No:</span><span id="adm-${i}">ID-992301</span></div>
-                                        <div class="row-item"><span class="row-label">Blood:</span><span>B +ve</span></div>
-                                    </div>
-                                </div>
-                                <div class="card-footer-ribbon class-header-element">Principal Signature</div>
-                            </div>
-                        `);
-                    } else {
-                        document.write(`
-                            <div class="id-card-portrait class-back-card-node" id="card-${i}">
-                                <div class="punch-slot-zone class-header-element" style="filter:brightness(90%)"><div class="punch-guide-dot"></div></div>
-                                <div class="card-banner class-header-element" style="filter:brightness(90%)">
-                                    <img src="logo.jpg.jpg" class="dynamic-logo-preview class-brand-logo-node" alt="Logo">
-                                    <div class="inst-title">OFFICIAL PROTOCOL VALIDATION</div>
-                                </div>
-                                <div class="back-body-layout">
-                                    <div>
-                                        <div class="back-title">Primary Contact</div>
-                                        <div style="margin-top:2px; padding-left:2px; line-height:1.2;">
-                                            <div><strong>Guardian:</strong> Parent / Guardian</div>
-                                            <div><strong>Emergency:</strong> +971 50 000 0000</div>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <div class="back-title">Card Rules</div>
-                                        <div class="terms-text">This card is non-transferable property. Kindly return back to administration context if found.</div>
-                                    </div>
-                                </div>
-                                <div class="card-footer-ribbon class-header-element">Office Controller Sign</div>
-                            </div>
-                        `);
-                    }
-                }
-            </script>
         </div>
     </div>
 
-    <!-- SCRIPT INFRASTRUCTURE SCHEDULER -->
-    <script>
-        let dbState = {};
-        let cachedLogo = null;
-        let cachedBgFront = null;
-        let cachedBgBack = null;
-
-        for(let i=1; i<=10; i++) {
-            dbState[i] = { name: "SMITH JONES", adm: "ID-992301", className: "GRADE 4 - C", photoSrc: null };
-        }
-
-        function updateLiveStyles() {
-            const pBg = document.getElementById('pickerBannerBg').value;
-            const pHead = document.getElementById('pickerHeaderText').value;
-            const pBody = document.getElementById('pickerBodyText').value;
-
-            const sizePhoto = document.getElementById('sliderPhotoSize').value;
-            const radPhoto = document.getElementById('sliderPhotoRadius').value;
-            const margPhoto = document.getElementById('sliderPhotoMargin').value;
-            const margContent = document.getElementById('sliderContentMargin').value;
-
-            document.getElementById('valPhotoSize').innerText = sizePhoto + "px";
-            document.getElementById('valPhotoRadius').innerText = radPhoto + "%";
-            document.getElementById('valPhotoMargin').innerText = margPhoto + "px";
-            document.getElementById('valContentMargin').innerText = margContent + "px";
-
-            document.documentElement.style.setProperty('--banner-bg', pBg);
-            document.documentElement.style.setProperty('--header-text-color', pHead);
-            document.documentElement.style.setProperty('--body-text-color', pBody);
+    <!-- LIVE VIEWPORT STAGE -->
+    <div class="preview-workspace">
+        <div class="workspace-label">Single Card Master Blueprint Workspace</div>
+        
+        <div class="id-card-canvas" id="targetCard">
+            <!-- Lanyard Space Guide -->
+            <div class="lanyard-hole-zone">
+                <div class="hole-punch-visual"></div>
+            </div>
             
-            document.documentElement.style.setProperty('--photo-size', sizePhoto + 'px');
-            document.documentElement.style.setProperty('--photo-radius', radPhoto + '%');
-            document.documentElement.style.setProperty('--photo-margin-top', margPhoto + 'px');
-            document.documentElement.style.setProperty('--content-margin-top', margContent + 'px');
+            <div class="card-body-content">
+                <!-- Adjustable Frame -->
+                <div class="adjustable-photo-frame" id="photoBox">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+                
+                <!-- Adjustable Text Data Wrapper -->
+                <div class="adjustable-text-block">
+                    <div class="display-name">Muhammed Shafi</div>
+                    <div class="display-fields-grid">
+                        <div class="field-row"><span class="field-label">Class:</span><span class="field-val">Grade 2</span></div>
+                        <div class="field-row"><span class="field-label">ID No:</span><span class="field-val">ID-202688</span></div>
+                        <div class="field-row"><span class="field-label">Blood:</span><span class="field-val">O +ve</span></div>
+                        <div class="field-row"><span class="field-label">Phone:</span><span class="field-val">+971 50 000 0000</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ALIGNMENT ENGINE LOGIC -->
+    <script>
+        function applyLiveTuning() {
+            // Get values from panel elements
+            const textColor = document.getElementById('textColorPicker').value;
+            
+            const photoSize = document.getElementById('pSize').value;
+            const photoRadius = document.getElementById('pRadius').value;
+            const photoTop = document.getElementById('pTop').value;
+            const photoLeft = document.getElementById('pLeft').value;
+
+            const textTop = document.getElementById('tTop').value;
+            const textLeft = document.getElementById('tLeft').value;
+            const nameSize = document.getElementById('nSize').value;
+            const fieldsSize = document.getElementById('fSize').value;
+
+            // Render slider textual readouts
+            document.getElementById('vPSize').innerText = photoSize + "px";
+            document.getElementById('vPRadius').innerText = photoRadius + "%";
+            document.getElementById('vPTop').innerText = photoTop + "px";
+            document.getElementById('vPLeft').innerText = photoLeft + "px";
+            
+            document.getElementById('vTTop').innerText = textTop + "px";
+            document.getElementById('vTLeft').innerText = textLeft + "px";
+            document.getElementById('vNSize').innerText = nameSize + "px";
+            document.getElementById('vFSize').innerText = fieldsSize + "px";
+
+            // Map variables directly to document element style sheet variables
+            document.documentElement.style.setProperty('--text-color', textColor);
+            document.documentElement.style.setProperty('--p-border-color', textColor); // borders snap to match text theme
+            
+            document.documentElement.style.setProperty('--p-size', photoSize + 'px');
+            document.documentElement.style.setProperty('--p-radius', photoRadius + '%');
+            document.documentElement.style.setProperty('--p-top', photoTop + 'px');
+            document.documentElement.style.setProperty('--p-left', photoLeft + 'px');
+
+            document.documentElement.style.setProperty('--t-top', textTop + 'px');
+            document.documentElement.style.setProperty('--t-left', textLeft + 'px');
+            document.documentElement.style.setProperty('--name-size', nameSize + 'px');
+            document.documentElement.style.setProperty('--fields-size', fieldsSize + 'px');
         }
 
-        function handleBgUpload(input, type) {
+        function loadCardBackground(input) {
             if (input.files && input.files[0]) {
                 const reader = new FileReader();
                 reader.onload = function(e) {
-                    if (type === 'front') {
-                        cachedBgFront = e.target.result;
-                        document.querySelectorAll('.class-front-card-node').forEach(el => el.style.background = `url(${cachedBgFront})`);
-                    } else {
-                        cachedBgBack = e.target.result;
-                        document.querySelectorAll('.class-back-card-node').forEach(el => el.style.background = `url(${cachedBgBack})`);
-                    }
+                    document.getElementById('targetCard').style.background = `url(${e.target.result})`;
                 }
                 reader.readAsDataURL(input.files[0]);
             }
         }
 
-        function toggleDesignSystem() {
-            const mode = document.getElementById('designMode').value;
-            const headers = document.querySelectorAll('.class-header-element');
-            headers.forEach(el => {
-                if (mode === 'custom-bg') el.classList.add('hidden-style');
-                else el.classList.remove('hidden-style');
-            });
-        }
-
-        function handleLogoEngine(input) {
+        function loadStudentPhoto(input) {
             if (input.files && input.files[0]) {
                 const reader = new FileReader();
                 reader.onload = function(e) {
-                    cachedLogo = e.target.result;
-                    document.querySelectorAll('.class-brand-logo-node').forEach(img => img.src = cachedLogo);
+                    document.getElementById('photoBox').innerHTML = `<img src="${e.target.result}" alt="Student">`;
                 }
                 reader.readAsDataURL(input.files[0]);
-            }
-        }
-
-        function updateTextNodes() {
-            const txt = document.getElementById('inputSchoolName').value.toUpperCase();
-            for(let i=1; i<=10; i++) {
-                const node = document.getElementById(`card-school-${i}`);
-                if(node) node.innerText = txt || "INSTITUTION TITLE";
-            }
-        }
-
-        function pullSlotData() {
-            const id = document.getElementById('cardSelector').value;
-            document.getElementById('inputName').value = dbState[id].name;
-            document.getElementById('inputAdmNo').value = dbState[id].adm;
-            document.getElementById('inputClass').value = dbState[id].className;
-        }
-
-        function handleStudentPhotoNode(input) {
-            const id = document.getElementById('cardSelector').value;
-            if (input.files && input.files[0]) {
-                const reader = new FileReader();
-                reader.onload = function(e) { dbState[id].photoSrc = e.target.result; }
-                reader.readAsDataURL(input.files[0]);
-            }
-        }
-
-        function commitSlotUpdates() {
-            const id = document.getElementById('cardSelector').value;
-            dbState[id].name = document.getElementById('inputName').value.toUpperCase();
-            dbState[id].adm = document.getElementById('inputAdmNo').value.toUpperCase();
-            dbState[id].className = document.getElementById('inputClass').value.toUpperCase();
-
-            if (id % 2 !== 0) {
-                document.getElementById(`name-${id}`).innerText = dbState[id].name;
-                document.getElementById(`adm-${id}`).innerText = dbState[id].adm;
-                document.getElementById(`class-${id}`).innerText = dbState[id].className;
-
-                const box = document.getElementById(`photo-area-${id}`);
-                if (dbState[id].photoSrc) box.innerHTML = `<img src="${dbState[id].photoSrc}" alt="Img">`;
-                else box.innerHTML = `<i class="fa-solid fa-user photo-placeholder-icon"></i>`;
             }
         }
 
         window.onload = function() {
-            updateLiveStyles();
-            updateTextNodes();
-            pullSlotData();
+            applyLiveTuning();
         }
     </script>
 </body>
