@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ATAVA ID Studio - Custom BG Engine</title>
+    <title>ATAVA ID Studio - Fixed Two Sided</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
         body { background: #0f172a; color: #f8fafc; padding: 25px; display: flex; justify-content: flex-start; gap: 30px; align-items: flex-start; min-width: 1200px; }
 
-        /* Left Master Panel */
+        /* Left Control Panel */
         .control-panel { background: #1e293b; padding: 20px; border-radius: 16px; width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid #334155; max-height: 95vh; overflow-y: auto; flex-shrink: 0; }
         .panel-title { font-size: 1.3rem; color: #38bdf8; font-weight: 800; margin-bottom: 15px; border-bottom: 2px solid #334155; padding-bottom: 10px; }
         
@@ -23,7 +23,7 @@
         
         .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-        /* Workspace Stage */
+        /* Right Stage for Two Pages */
         .workspace-stage { display: flex; gap: 25px; align-items: center; background: #111827; padding: 30px; border-radius: 16px; border: 1px solid #1f2937; flex-grow: 1; justify-content: center; height: 95vh; }
         .card-container { display: flex; flex-direction: column; align-items: center; gap: 10px; }
         .view-label { font-size: 0.85rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 1px; }
@@ -40,24 +40,12 @@
             color: #0f172a;
         }
 
-        /* Custom Background Layers */
-        .custom-bg-layer { position: absolute; top:0; left:0; width:100%; height:100%; z-index: 1; display: none; object-fit: cover; }
+        /* Loading GitHub Images as background dynamically */
+        .bg-github-layer { position: absolute; top:0; left:0; width:100%; height:100%; z-index: 1; object-fit: cover; }
 
-        /* Default Vector Graphic Design */
-        .default-bg-wrapper { position: absolute; top:0; left:0; width:100%; height:100%; z-index: 2; }
-        .header-bg-navy { position: absolute; top: 0; left: 0; width: 100%; height: 215px; background: #0e1d3e; overflow: hidden; }
-        .curve-green-left { position: absolute; bottom: -55px; left: -65px; width: 230px; height: 170px; background: #00b653; border-radius: 50%; }
-        .curve-green-right { position: absolute; bottom: -65px; right: -65px; width: 230px; height: 170px; background: #00b653; border-radius: 50%; }
-        .center-navy-bell { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 245px; height: 190px; background: #0e1d3e; border-radius: 0 0 125px 125px; border-bottom: 4px solid #00b653; text-align: center; padding-top: 30px; }
-
-        .footer-bg-navy { position: absolute; bottom: 0; left: 0; width: 100%; height: 35px; background: #0e1d3e; }
-        .footer-curve-left { position: absolute; top: -20px; left: -20px; width: 130px; height: 35px; background: #00b653; border-radius: 50%; }
-        .footer-curve-right { position: absolute; top: -20px; right: -20px; width: 130px; height: 35px; background: #00b653; border-radius: 50%; }
-        .footer-bell-cover { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 200px; height: 24px; background: #0e1d3e; border-radius: 40px 40px 0 0; }
-
-        /* Front Content Layout */
-        .front-body { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; padding: 20px; margin-top: 105px; width: 100%; }
-        .photo-border { width: 95px; height: 95px; border: 4px solid #00b653; border-radius: 50%; background: white; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        /* Content Overlay on top of BG */
+        .front-body { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; padding: 20px; margin-top: 115px; width: 100%; }
+        .photo-border { width: 95px; height: 95px; border: 4px solid #00b653; border-radius: 50%; background: white; overflow: hidden; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
         .photo-border img { width: 100%; height: 100%; object-fit: cover; }
         .photo-border i { font-size: 45px; color: #cbd5e1; }
 
@@ -72,17 +60,10 @@
 
         /* Back Content Layout */
         .back-body { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; padding: 20px; height: 100%; width: 100%; }
-        .back-heading { font-size: 12px; font-weight: 800; color: white; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 10px; margin-bottom: 5px; text-align: center; width: 100%; }
-        
-        /* If custom bg is used, we change heading color to dark/dynamic if needed, default is white */
-        .has-custom-bg .back-heading { color: #0e1d3e; margin-top: 30px; }
-        .has-custom-bg .back-dates-box { color: #0e1d3e; margin-bottom: 50px; }
-        .has-custom-bg .terms-text { color: #475569; }
-        .has-custom-bg .front-body { margin-top: 115px; }
-
+        .back-heading { font-size: 12px; font-weight: 800; color: white; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 30px; margin-bottom: 5px; text-align: center; width: 100%; }
         .terms-text { font-size: 8px; color: rgba(255, 255, 255, 0.9); line-height: 1.3; text-align: center; width: 85%; margin-bottom: 12px; }
         
-        .back-dates-box { display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 700; color: white; text-align: left; width: 55%; margin-bottom: 65px; }
+        .back-dates-box { display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 700; color: white; text-align: left; width: 55%; margin-bottom: 50px; }
         .back-dates-box div { display: flex; justify-content: space-between; }
 
         .manager-signature-block { display: flex; flex-direction: column; align-items: center; margin-top: 15px; text-align: center; }
@@ -97,10 +78,7 @@
         .back-company-footer { font-size: 16px; font-weight: 900; color: #0e1d3e; text-transform: uppercase; text-align: center; margin-top: 18px; line-height: 1.1; }
         .back-slogan-footer { font-size: 8px; font-weight: 700; color: #00b653; text-transform: uppercase; text-align: center; letter-spacing: 0.5px; }
 
-        /* Branding Top Texts */
-        .comp-header-wrapper { display: flex; flex-direction: column; align-items: center; }
-        .has-custom-bg .comp-header-wrapper { margin-top: 15px; }
-        .has-custom-bg .comp-top-title { color: #0e1d3e; }
+        .comp-header-wrapper { display: flex; flex-direction: column; align-items: center; margin-top: 25px; z-index: 10; }
         .comp-top-title { font-size: 15px; font-weight: 900; color: white; text-transform: uppercase; }
         .comp-top-slogan { font-size: 8px; font-weight: 700; color: #00b653; text-transform: uppercase; margin-top: 1px; }
     </style>
@@ -109,30 +87,17 @@
 
     <!-- CONTROL PANEL -->
     <div class="control-panel">
-        <div class="panel-title">ATAVA Custom Engine Pro</div>
+        <div class="panel-title">ATAVA Double Engine v2.5</div>
         
-        <!-- Background Control Box -->
-        <div class="section-box">
-            <div class="section-title">🎨 Background Styling</div>
-            <div class="form-group">
-                <label>Custom Front BG (Image)</label>
-                <input type="file" accept="image/*" onchange="applyCustomBG(this, 'Front')">
-            </div>
-            <div class="form-group" style="margin-bottom:0;">
-                <label>Custom Back BG (Image)</label>
-                <input type="file" accept="image/*" onchange="applyCustomBG(this, 'Back')">
-            </div>
-        </div>
-
         <div class="section-box">
             <div class="section-title">Branding Setup</div>
             <div class="form-group">
                 <label>Company Name</label>
-                <input type="text" id="inCompName" value="COMPANY NAME" oninput="syncData()">
+                <input type="text" id="inCompName" value="ATAVA DIGITAL SERVICES" oninput="syncData()">
             </div>
             <div class="form-group" style="margin-bottom:0;">
                 <label>Slogan Text</label>
-                <input type="text" id="inSlogan" value="SLOGAN HERE" oninput="syncData()">
+                <input type="text" id="inSlogan" value="DIGITAL SERVICES & TRADING" oninput="syncData()">
             </div>
         </div>
 
@@ -165,33 +130,21 @@
         </div>
     </div>
 
-    <!-- WORKSPACE: PAGE 1 AND PAGE 2 SIDE-BY-SIDE -->
+    <!-- WORKSPACE: SIDE-BY-SIDE -->
     <div class="workspace-stage">
         
         <!-- PAGE 1: FRONT -->
         <div class="card-container">
-            <span class="view-label">Page 1: Front Side (f2.jpg)</span>
-            <div class="id-card-canvas" id="canvasFront">
-                <!-- Custom BG Layer -->
-                <img class="custom-bg-layer" id="bgImgFront">
+            <span class="view-label">Page 1: Front Side</span>
+            <div class="id-card-canvas">
+                <!-- Pulls f2.jpg automatically from your repo -->
+                <img src="f2.jpg" class="bg-github-layer" onerror="this.style.background='#0e1d3e'">
                 
-                <!-- Default Design Elements -->
-                <div class="default-bg-wrapper" id="defaultBgFront">
-                    <div class="header-bg-navy">
-                        <div class="curve-green-left"></div><div class="curve-green-right"></div>
-                        <div class="center-navy-bell">
-                            <div class="comp-header-wrapper">
-                                <div class="comp-top-title classComp">COMPANY NAME</div>
-                                <div class="comp-top-slogan classSlogan">SLOGAN HERE</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="footer-bg-navy">
-                        <div class="footer-curve-left"></div><div class="footer-curve-right"></div><div class="footer-bell-cover"></div>
-                    </div>
+                <div class="comp-header-wrapper">
+                    <div class="comp-top-title classComp">ATAVA DIGITAL SERVICES</div>
+                    <div class="comp-top-slogan classSlogan">DIGITAL SERVICES & TRADING</div>
                 </div>
 
-                <!-- Pure Content Overlay -->
                 <div class="front-body">
                     <div class="photo-border" id="userPhoto"><i class="fa-solid fa-user"></i></div>
                     <div class="front-text-area">
@@ -210,31 +163,18 @@
 
         <!-- PAGE 2: BACK -->
         <div class="card-container">
-            <span class="view-label">Page 2: Back Side (f1.jpg)</span>
-            <div class="id-card-canvas" id="canvasBack">
-                <!-- Custom BG Layer -->
-                <img class="custom-bg-layer" id="bgImgBack">
+            <span class="view-label">Page 2: Back Side</span>
+            <div class="id-card-canvas">
+                <!-- Pulls f1.jpg automatically from your repo -->
+                <img src="f1.jpg" class="bg-github-layer" onerror="this.style.background='#0e1d3e'">
 
-                <!-- Default Design Elements -->
-                <div class="default-bg-wrapper" id="defaultBgBack">
-                    <div class="header-bg-navy" style="height: 200px;">
-                        <div class="curve-green-left"></div><div class="curve-green-right"></div>
-                        <div class="center-navy-bell" style="height: 180px;"></div>
-                    </div>
-                    <div class="footer-bg-navy">
-                        <div class="footer-curve-left"></div><div class="footer-curve-right"></div><div class="footer-bell-cover"></div>
-                    </div>
-                </div>
-
-                <!-- Pure Content Overlay -->
                 <div class="back-body">
-                    <!-- Heading Block Wrapper for dynamic positioning -->
-                    <div class="comp-header-wrapper" style="z-index:10; width:100%;">
+                    <div class="comp-header-wrapper" style="margin-top:0; width:100%;">
                         <div class="back-heading">Terms And Conditions</div>
                         <div class="terms-text" id="lblTerms">Lorem Ipsum is simply dummy text of the printing and typesetting industry.</div>
                     </div>
                     
-                    <div class="back-dates-box" style="z-index:10;">
+                    <div class="back-dates-box">
                         <div><span>Joined</span><span>: <span id="lblJoin">00/00/0000</span></span></div>
                         <div><span>Expire</span><span>: <span id="lblExpire">00/00/0000</span></span></div>
                     </div>
@@ -247,22 +187,21 @@
                     </div>
                     
                     <div class="qr-box-frame"><i class="fa-solid fa-qrcode"></i></div>
-                    <div class="back-company-footer classComp">COMPANY NAME</div>
-                    <div class="back-slogan-footer classSlogan">SLOGAN HERE</div>
+                    <div class="back-company-footer classComp">ATAVA DIGITAL SERVICES</div>
+                    <div class="back-slogan-footer classSlogan">DIGITAL SERVICES & TRADING</div>
                 </div>
             </div>
         </div>
 
     </div>
 
-    <!-- LIVE LOGIC ENGINE -->
+    <!-- CODE SYNC LOGIC -->
     <script>
         function syncData() {
             const comps = document.querySelectorAll('.classComp'); const slogans = document.querySelectorAll('.classSlogan');
             comps.forEach(c => c.innerText = document.getElementById('inCompName').value);
             slogans.forEach(s => s.innerText = document.getElementById('inSlogan').value);
             
-            // Front Profile
             document.getElementById('lblName').innerText = document.getElementById('inName').value;
             document.getElementById('lblRole').innerText = document.getElementById('inRole').value;
             document.getElementById('lblID').innerText = document.getElementById('inID').value;
@@ -270,7 +209,6 @@
             document.getElementById('lblPhone').innerText = document.getElementById('inPhone').value;
             document.getElementById('lblEmail').innerText = document.getElementById('inEmail').value;
             
-            // Back Specifications
             document.getElementById('lblTerms').innerText = document.getElementById('inTerms').value;
             document.getElementById('lblJoin').innerText = document.getElementById('inJoin').value;
             document.getElementById('lblExpire').innerText = document.getElementById('inExpire').value;
@@ -286,24 +224,8 @@
                 reader.readAsDataURL(input.files[0]);
             }
         }
-
-        // Custom Background Applier
-        function applyCustomBG(input, side) {
-            if (input.files && input.files[0]) {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    const bgImg = document.getElementById('bgImg' + side);
-                    const defBg = document.getElementById('defaultBg' + side);
-                    const canvas = document.getElementById('canvas' + side);
-                    
-                    bgImg.src = e.target.result;
-                    bgImg.style.display = 'block'; // Show custom image layer
-                    defBg.style.display = 'none'; // Hide native vectors
-                    canvas.classList.add('has-custom-bg'); // Toggle formatting shift
-                }
-                reader.readAsDataURL(input.files[0]);
-            }
-        }
+        // Run once on load
+        syncData();
     </script>
 </body>
 </html>
