@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ATAVA ID Studio - Custom Dual BG</title>
+    <title>ATAVA ID Studio - Perfect Print Size</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
@@ -23,65 +23,108 @@
         
         .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-        /* Right Stage for Two Pages */
+        .print-btn { background: #22c55e; color: white; border: none; padding: 12px; width: 100%; border-radius: 8px; font-weight: 800; cursor: pointer; font-size: 1rem; margin-top: 10px; transition: 0.2s; }
+        .print-btn:hover { background: #16a34a; }
+
+        /* Workspace Stage */
         .workspace-stage { display: flex; gap: 25px; align-items: center; background: #111827; padding: 30px; border-radius: 16px; border: 1px solid #1f2937; flex-grow: 1; justify-content: center; height: 95vh; }
         .card-container { display: flex; flex-direction: column; align-items: center; gap: 10px; }
         .view-label { font-size: 0.85rem; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 1px; }
 
-        /* EXACT CR80 PORTRAIT CANVAS */
+        /* EXACT CR80 PORTRAIT CANVAS (Print Ratio 54mm x 85.6mm) */
         .id-card-canvas {
-            width: 320px;
-            height: 490px;
+            width: 324px;
+            height: 513px;
             background: #ffffff;
-            border-radius: 12px;
+            border-radius: 14px;
             box-shadow: 0 15px 40px rgba(0,0,0,0.6);
             position: relative;
             overflow: hidden;
             color: #0f172a;
         }
 
-        /* Loading GitHub Images as background dynamically */
-        .bg-github-layer { position: absolute; top:0; left:0; width:100%; height:100%; z-index: 1; object-fit: cover; }
+        /* BG Layer */
+        .bg-github-layer { position: absolute; top:0; left:0; width:100%; height:100%; z-index: 1; pointer-events: none; }
 
-        /* Header Layout (Front Side) */
-        .comp-header-wrapper { display: flex; flex-direction: column; align-items: center; margin-top: 25px; z-index: 10; position: relative; }
-        .comp-top-title { font-size: 15px; font-weight: 900; color: white; text-transform: uppercase; text-align: center; width: 90%; }
-        .comp-top-slogan { font-size: 8px; font-weight: 700; color: #22c55e; text-transform: uppercase; margin-top: 2px; text-align: center; }
+        /* Header Setup (Front Side) */
+        .comp-header-wrapper { display: flex; flex-direction: column; align-items: center; margin-top: 32px; z-index: 10; position: relative; }
+        .comp-top-title { font-size: 19px; font-weight: 900; color: #ffffff; text-transform: uppercase; text-align: center; width: 90%; letter-spacing: 0.5px; }
+        .comp-top-slogan { font-size: 9px; font-weight: 700; color: #22c55e; text-transform: uppercase; margin-top: 3px; text-align: center; }
 
-        /* Content Overlay on top of BG */
+        /* Front Content Layout */
         .front-body { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; padding: 20px; margin-top: 15px; width: 100%; }
-        .photo-border { width: 95px; height: 95px; border: 4px solid #00b653; border-radius: 50%; background: white; overflow: hidden; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.2); margin-top: 5px; }
+        .photo-border { width: 105px; height: 105px; border: 4px solid #00b653; border-radius: 50%; background: white; overflow: hidden; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.2); margin-top: 15px; }
         .photo-border img { width: 100%; height: 100%; object-fit: cover; }
-        .photo-border i { font-size: 45px; color: #cbd5e1; }
+        .photo-border i { font-size: 50px; color: #cbd5e1; }
 
-        .front-text-area { width: 100%; text-align: center; margin-top: 15px; }
-        .name-title { font-size: 21px; font-weight: 800; color: #0e1d3e; text-transform: uppercase; }
-        .role-title { font-size: 10px; font-weight: 700; color: #00b653; text-transform: uppercase; margin-bottom: 15px; }
+        .front-text-area { width: 100%; text-align: center; margin-top: 25px; }
+        .name-title { font-size: 24px; font-weight: 800; color: #0e1d3e; text-transform: uppercase; }
+        .role-title { font-size: 11px; font-weight: 700; color: #00b653; text-transform: uppercase; margin-bottom: 22px; }
 
-        .data-list { width: 100%; padding: 0 15px; display: flex; flex-direction: column; gap: 4px; margin-top: 5px; }
-        .data-item { font-size: 11px; font-weight: 700; color: #475569; display: flex; }
-        .data-lbl { width: 65px; color: #64748b; font-weight: 800; text-transform: uppercase; }
+        .data-list { width: 100%; padding: 0 25px; display: flex; flex-direction: column; gap: 5px; }
+        .data-item { font-size: 11.5px; font-weight: 700; color: #475569; display: flex; }
+        .data-lbl { width: 70px; color: #64748b; font-weight: 800; text-transform: uppercase; text-align: left; }
         .data-val { flex-grow: 1; color: #0e1d3e; text-align: left; }
 
         /* Back Content Layout */
         .back-body { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; padding: 20px; height: 100%; width: 100%; }
-        .back-heading { font-size: 12px; font-weight: 800; color: white; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 10px; margin-bottom: 5px; text-align: center; width: 100%; }
-        .terms-text { font-size: 8px; color: rgba(255, 255, 255, 0.9); line-height: 1.3; text-align: center; width: 85%; margin-bottom: 12px; }
+        .back-heading { font-size: 14px; font-weight: 800; color: white; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 32px; margin-bottom: 8px; text-align: center; width: 100%; }
+        .terms-text { font-size: 9px; color: rgba(255, 255, 255, 0.95); line-height: 1.4; text-align: center; width: 85%; margin-bottom: 15px; }
         
-        .back-dates-box { display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 700; color: white; text-align: left; width: 55%; margin-bottom: 45px; }
+        .back-dates-box { display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; font-weight: 700; color: white; text-align: left; width: 55%; margin-bottom: 60px; }
         .back-dates-box div { display: flex; justify-content: space-between; }
 
-        .manager-signature-block { display: flex; flex-direction: column; align-items: center; margin-top: 10px; text-align: center; }
-        .sig-image-placeholder { font-family: 'Mrs Saint Delafield', cursive, sans-serif; font-size: 20px; color: #0e1d3e; font-style: italic; font-weight: 600; margin-bottom: 2px; }
-        .sig-underline { width: 110px; height: 1px; background: #64748b; margin-bottom: 3px; }
-        .sig-name { font-size: 10px; font-weight: 800; color: #0e1d3e; }
-        .sig-title { font-size: 8.5px; font-weight: 700; color: #64748b; text-transform: uppercase; }
+        .manager-signature-block { display: flex; flex-direction: column; align-items: center; margin-top: 15px; text-align: center; }
+        .sig-image-placeholder { font-family: 'Mrs Saint Delafield', cursive, sans-serif; font-size: 22px; color: #0e1d3e; font-style: italic; font-weight: 600; margin-bottom: 2px; }
+        .sig-underline { width: 120px; height: 1px; background: #64748b; margin-bottom: 4px; }
+        .sig-name { font-size: 11px; font-weight: 800; color: #0e1d3e; }
+        .sig-title { font-size: 9px; font-weight: 700; color: #64748b; text-transform: uppercase; }
 
-        .qr-box-frame { width: 62px; height: 62px; border: 1px solid #cbd5e1; padding: 2px; background: white; margin-top: 18px; display: flex; align-items: center; justify-content: center; }
-        .qr-box-frame i { font-size: 54px; color: #0e1d3e; }
+        .qr-box-frame { width: 65px; height: 65px; border: 1px solid #cbd5e1; padding: 2px; background: white; margin-top: 25px; display: flex; align-items: center; justify-content: center; }
+        .qr-box-frame i { font-size: 56px; color: #0e1d3e; }
 
-        .back-company-footer { font-size: 16px; font-weight: 900; color: #0e1d3e; text-transform: uppercase; text-align: center; margin-top: 18px; line-height: 1.1; }
-        .back-slogan-footer { font-size: 8px; font-weight: 700; color: #00b653; text-transform: uppercase; text-align: center; letter-spacing: 0.5px; }
+        .back-company-footer { font-size: 19px; font-weight: 900; color: #0e1d3e; text-transform: uppercase; text-align: center; margin-top: 22px; line-height: 1.1; width: 90%; }
+        .back-slogan-footer { font-size: 9px; font-weight: 700; color: #00b653; text-transform: uppercase; text-align: center; letter-spacing: 0.5px; }
+
+        /* PRINT CONFIGURATION */
+        @media print {
+            body * { visibility: hidden; }
+            .workspace-stage, .card-container, .id-card-canvas, .id-card-canvas * { visibility: visible; }
+            body { background: none; padding: 0; margin: 0; }
+            .control-panel, .view-label { display: none !important; }
+            .workspace-stage { background: none; border: none; padding: 0; display: block; height: auto; }
+            .card-container { page-break-after: always; margin: 0; padding: 0; display: inline-block; }
+            .id-card-canvas {
+                width: 54mm;
+                height: 85.6mm;
+                border-radius: 0;
+                box-shadow: none;
+                page-break-inside: avoid;
+            }
+            /* Adjust content scaling for small mm print */
+            .comp-header-wrapper { margin-top: 5.5mm; }
+            .comp-top-title { font-size: 3.2mm; }
+            .comp-top-slogan { font-size: 1.6mm; }
+            .photo-border { width: 18mm; height: 18mm; margin-top: 2mm; border-width: 0.6mm; }
+            .front-text-area { margin-top: 3mm; }
+            .name-title { font-size: 4mm; }
+            .role-title { font-size: 2mm; margin-bottom: 3mm; }
+            .data-list { padding: 0 4mm; gap: 0.8mm; }
+            .data-item { font-size: 2mm; }
+            .data-lbl { width: 12mm; }
+            .back-heading { margin-top: 5.5mm; font-size: 2.4mm; }
+            .terms-text { font-size: 1.5mm; margin-bottom: 2mm; }
+            .back-dates-box { font-size: 2mm; margin-bottom: 11mm; width: 60%; }
+            .manager-signature-block { margin-top: 2mm; }
+            .sig-image-placeholder { font-size: 3.5mm; }
+            .sig-underline { width: 20mm; }
+            .sig-name { font-size: 1.8mm; }
+            .sig-title { font-size: 1.5mm; }
+            .qr-box-frame { width: 12mm; height: 12mm; margin-top: 4mm; }
+            .qr-box-frame i { font-size: 10mm; }
+            .back-company-footer { font-size: 3.2mm; margin-top: 3mm; }
+            .back-slogan-footer { font-size: 1.6mm; }
+        }
     </style>
 </head>
 <body>
@@ -117,7 +160,7 @@
             </div>
         </div>
 
-        <div class="section-box" style="margin-bottom:0;">
+        <div class="section-box">
             <div class="section-title">Back Details (Page 2)</div>
             <div class="form-group"><label>Terms & Conditions</label><textarea id="inTerms" oninput="syncData()">Lorem Ipsum is simply dummy text of the printing and typesetting industry.</textarea></div>
             <div class="input-grid">
@@ -129,6 +172,8 @@
                 <div class="form-group" style="margin-bottom:0;"><label>Signatory Title</label><input type="text" id="inMgrTitle" value="Manager" oninput="syncData()"></div>
             </div>
         </div>
+
+        <button class="print-btn" onclick="window.print()"><i class="fa-solid fa-print"></i> Print ID Cards</button>
     </div>
 
     <!-- WORKSPACE: SIDE-BY-SIDE -->
@@ -138,7 +183,6 @@
         <div class="card-container">
             <span class="view-label">Page 1: Front Side</span>
             <div class="id-card-canvas">
-                <!-- f1.jpg acts as the background -->
                 <img src="f1.jpg" class="bg-github-layer" onerror="this.style.background='#0e1d3e'">
                 
                 <div class="comp-header-wrapper">
@@ -166,7 +210,6 @@
         <div class="card-container">
             <span class="view-label">Page 2: Back Side</span>
             <div class="id-card-canvas">
-                <!-- f2.jpg acts as the background -->
                 <img src="f2.jpg" class="bg-github-layer" onerror="this.style.background='#0e1d3e'">
 
                 <div class="back-body">
@@ -225,7 +268,6 @@
                 reader.readAsDataURL(input.files[0]);
             }
         }
-        // Run once on load
         syncData();
     </script>
 </body>
